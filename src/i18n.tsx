@@ -73,7 +73,19 @@ const MESSAGES = {
     es: 'Después reiniciá Hearthstone para que tome el cambio.',
     en: 'Then restart Hearthstone for the change to apply.',
   },
-  overlayClose: { es: 'Cerrar overlay', en: 'Close overlay' },} satisfies Record<string, Localized>
+  overlayClose: { es: 'Cerrar overlay', en: 'Close overlay' },
+  calibrateTitle: { es: 'Calibrar marcas en la tienda', en: 'Calibrate shop markers' },
+  calibrateHint: {
+    es: 'Con la tienda abierta, ajustá los valores hasta que los aros punteados queden sobre los esbirros. Se guarda solo.',
+    en: 'With the shop open, adjust the values until the dashed rings sit on the minions. It saves automatically.',
+  },
+  calibrateY: { es: 'Altura', en: 'Height (Y)' },
+  calibrateCenterX: { es: 'Centro', en: 'Center (X)' },
+  calibrateSpacing: { es: 'Separación', en: 'Spacing' },
+  calibrateWidth: { es: 'Ancho del aro', en: 'Ring width' },
+  calibrateHeight: { es: 'Alto del aro', en: 'Ring height' },
+  calibrateReset: { es: 'Valores por defecto', en: 'Reset to defaults' },
+  calibrateDone: { es: 'Listo', en: 'Done' },} satisfies Record<string, Localized>
 
 export type MessageKey = keyof typeof MESSAGES
 

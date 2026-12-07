@@ -38,6 +38,10 @@ npm run overlay
 - Si el log no está activado, el overlay ofrece activarlo (edita `%LOCALAPPDATA%\Blizzard\Hearthstone\log.config`);
   después hay que reiniciar Hearthstone.
 - El juego tiene que estar en modo ventana o pantalla completa sin bordes para que el overlay se vea encima.
+- **Marcas sobre la tienda:** una segunda ventana transparente (no recibe clicks) dibuja aros sobre los
+  esbirros de la tienda: dorado fino si es core de algún comp, grueso con ★ si es core de un comp hacia
+  el que vas. Vienen calibradas para 1920x1080; si no coinciden, el botón ⌖ del panel abre la
+  calibración. Se ocultan en combate, en pantallas de elección y cuando Hearthstone no está al frente.
 - `npm run overlay:dev` lo abre con recarga en caliente para desarrollar.
 - Para probar el parser con un log guardado: `node scripts/test-powerlog.mjs "<ruta al Power.log>"`.
 

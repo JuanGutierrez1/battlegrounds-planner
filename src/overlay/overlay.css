@@ -47,7 +47,7 @@ html:has(.overlay-body),
   letter-spacing: 0.03em;
 }
 
-.ov-close {
+.ov-icon {
   width: 24px;
   height: 24px;
   border: none;
@@ -58,9 +58,28 @@ html:has(.overlay-body),
   line-height: 1;
 }
 
+.ov-icon:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.ov-icon.is-active {
+  background: var(--gold);
+  color: #1a1307;
+}
+
 .ov-close:hover {
   background: rgba(220, 40, 30, 0.6);
   color: #fff;
+}
+
+.ov-primary {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #1a1307;
+  font-weight: 700;
 }
 
 .ov-body {
@@ -217,12 +236,122 @@ html:has(.overlay-body),
   margin: 0;
 }
 
-.ov-setup button {
+.ov-setup .ov-primary {
   align-self: flex-start;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 8px;
-  background: var(--gold);
-  color: #1a1307;
-  font-weight: 700;
+}
+
+/* Calibración de las marcas */
+.ov-calibrate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ov-calibrate h2 {
+  margin-bottom: 0;
+}
+
+.ov-field {
+  display: grid;
+  grid-template-columns: 1fr 28px 64px 28px;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+
+.ov-field button {
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.ov-field input {
+  height: 26px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  font: inherit;
+}
+
+.ov-calibrate__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+/* ---------- Ventana de marcas sobre la tienda ---------- */
+
+.markers-body #root {
+  padding: 0;
+}
+
+.markers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.marker {
+  position: absolute;
+  border-radius: 50%;
+}
+
+/* Core en algún comp: aro dorado fino */
+.marker--key {
+  border: 3px solid rgba(227, 179, 65, 0.85);
+  box-shadow: 0 0 10px rgba(255, 200, 60, 0.55);
+}
+
+/* Core en un comp hacia el que vas: aro grueso que late */
+.marker--target {
+  border: 5px solid #ffd54a;
+  box-shadow:
+    0 0 18px 4px rgba(255, 200, 60, 0.85),
+    inset 0 0 14px rgba(255, 200, 60, 0.5);
+  animation: marker-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes marker-pulse {
+  50% {
+    box-shadow:
+      0 0 30px 8px rgba(255, 200, 60, 1),
+      inset 0 0 20px rgba(255, 200, 60, 0.7);
+  }
+}
+
+.marker__star {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.4rem;
+  color: #ffd54a;
+  text-shadow:
+    0 0 6px rgba(0, 0, 0, 0.9),
+    0 0 12px rgba(255, 200, 60, 0.9);
+}
+
+/* Modo calibración: aros punteados en todos los lugares, numerados */
+.marker--calibrate {
+  border: 3px dashed #4ad8ff;
+  background: rgba(74, 216, 255, 0.08);
+}
+
+.marker__slot {
+  position: absolute;
+  bottom: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #4ad8ff;
+  color: #04202a;
+  font-weight: 800;
+  font-size: 0.85rem;
 }

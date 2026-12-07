@@ -2,7 +2,7 @@
 // Solo usa las líneas de GameState (el estado lógico, que llega antes que las animaciones).
 // No depende de Electron: se puede probar con Node puro (ver scripts/test-powerlog.mjs).
 
-const LINE = /^D [\d:.]+ GameState\.DebugPrint(Power|Game)\(\) - (.*)$/
+const LINE = /^D [\d:.]+ GameState\.DebugPrint(Power|Game|EntityChoices|EntitiesChosen)\(\) - (.*)$/
 const ENTITY_ID = /\bid=(\d+)/
 
 /** Fases del tablero según el tag BOARD_VISUAL_STATE del GameEntity. */
@@ -20,6 +20,8 @@ export function createPowerLogParser() {
       gameTags: {},
       /** PlayerID → nombre */
       players: new Map(),
+      /** Hay una pantalla de elección abierta (descubrir, elegir héroe…) tapando la tienda. */
+      choosing: false,
     }
     current = null
   }
@@ -52,6 +54,12 @@ export function createPowerLogParser() {
     if (!m) return
     const [, kind, body] = m
     const text = body.trim()
+
+    // Solo la línea de cabecera (id=…) abre o cierra la elección; las de detalle se ignoran.
+    if (kind === 'EntityChoices' || kind === 'EntitiesChosen') {
+      if (game && text.startsWith('id=')) game.choosing = kind === 'EntityChoices'
+      return
+    }
 
     if (kind === 'Game') {
       const type = text.match(/^GameType=(\S+)/)
@@ -99,24 +107,33 @@ export function createPowerLogParser() {
     const bobController = bob ? Number(bob.tags.CONTROLLER ?? NaN) : NaN
     const localPlayer = [...game.players.keys()].find((id) => id !== bobController)
 
-    const minionsOf = (controller, zone) =>
+    const cardsOf = (controller, zone, types) =>
       all
         .filter(
           (e) =>
-            e.tags.CARDTYPE === 'MINION' &&
+            types.includes(e.tags.CARDTYPE) &&
             e.tags.ZONE === zone &&
             Number(e.tags.CONTROLLER) === controller &&
             e.cardId,
         )
         .sort((a, b) => Number(a.tags.ZONE_POSITION ?? 0) - Number(b.tags.ZONE_POSITION ?? 0))
-        .map((e) => ({ entityId: e.id, cardId: e.cardId.replace(/_G$/, ''), golden: e.cardId.endsWith('_G') }))
+    const toMinion = (e) => ({ entityId: e.id, cardId: e.cardId.replace(/_G$/, ''), golden: e.cardId.endsWith('_G') })
+    const minionsOf = (controller, zone) => cardsOf(controller, zone, ['MINION']).map(toMinion)
 
     const phase = game.gameTags.BOARD_VISUAL_STATE === '2' ? PHASE.COMBAT : PHASE.RECRUIT
+    // En combate los esbirros "de Bob" son en realidad el tablero del rival: no es la taberna.
+    // Los hechizos de taberna ocupan un lugar en la fila, así que cuentan para las posiciones.
+    const shop = phase === PHASE.RECRUIT ? cardsOf(bobController, 'PLAY', ['MINION', 'BATTLEGROUND_SPELL']) : []
 
     return {
       phase,
-      // En combate los esbirros "de Bob" son en realidad el tablero del rival: no es la taberna.
-      tavern: phase === PHASE.RECRUIT ? minionsOf(bobController, 'PLAY') : [],
+      tavern: shop
+        .map((e, slot) => ({ ...toMinion(e), slot, isMinion: e.tags.CARDTYPE === 'MINION' }))
+        .filter((m) => m.isMinion)
+        .map(({ isMinion: _, ...m }) => m),
+      /** Cantidad de lugares ocupados en la tienda (esbirros + hechizos). */
+      tavernSlots: shop.length,
+      choosing: game.choosing,
       board: minionsOf(localPlayer, 'PLAY'),
       hand: minionsOf(localPlayer, 'HAND'),
       turn: Number(game.gameTags.TURN ?? 0),

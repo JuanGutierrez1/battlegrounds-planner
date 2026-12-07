@@ -10,3 +10,14 @@ dist
 
 # Comps importados de HSReplay: uso personal, no se suben al repo
 src/data/comps.json
+
+# Agregado antes de formatear
+.env
+.env.*
+!.env.example
+build/
+.next/
+.expo/
+.gradle/
+.kotlin/
+logs/

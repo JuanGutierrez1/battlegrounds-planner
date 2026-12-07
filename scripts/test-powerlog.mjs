@@ -22,7 +22,8 @@ for await (const line of createInterface({ input: createReadStream(file) })) {
   if (key === last) continue
   last = key
   if (s.phase === 'recruit' && s.tavern.length) {
-    console.log(`T${s.turn} taberna: ${s.tavern.map(label).join(' | ')}`)
+    const slots = s.tavern.map((m) => `[${m.slot + 1}/${s.tavernSlots}] ${label(m)}`).join(' | ')
+    console.log(`T${s.turn} taberna${s.choosing ? ' (eligiendo)' : ''}: ${slots}`)
     console.log(`    tablero: ${s.board.map(label).join(' | ') || '-'}`)
   } else if (s.phase === 'combat') {
     console.log(`T${s.turn} — combate`)
